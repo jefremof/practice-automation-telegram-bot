@@ -57,7 +57,6 @@ import ru.itmo.infra.handler.usecase.admin.uploadexcel.UploadExcelHandleCommand;
 import ru.itmo.infra.handler.usecase.help.HelpCommand;
 import ru.itmo.infra.handler.usecase.start.StartCommand;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
-import ru.itmo.infra.handler.usecase.user.companyinfoinput.AskingPracticeFormatCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.ChoosePracticePlaceCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.ErrorCompanyInputCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.InfoSubmittedCommand;
@@ -71,6 +70,7 @@ import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingCorpora
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingInnCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingLeadJobTitleCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingLeadPhoneNumberCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingPracticeFormatCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.CompanyInfoConfirmationCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.CompanyInfoSummaryCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputApproveNoContractCompanyCommand;
