@@ -7,7 +7,6 @@ import ru.itmo.bot.MessageToUser;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.ChoosePracticePlaceCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.AskingITMOPracticeLeadFullNameCommand;
-import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationConfirmationCommand;
 
 public class InputApproveNoContractCompanyCommand implements UserCommand {
     @Override
@@ -29,7 +28,7 @@ public class InputApproveNoContractCompanyCommand implements UserCommand {
                         .keyboardMarkup(new ReplyKeyboardRemove(true))
                         .build();
             default:
-                ContextHolder.setNextCommand(chatId, new StudentRegistrationConfirmationCommand());
+                ContextHolder.setNextCommand(chatId, this);
                 return MessageToUser.builder()
                         .text("Извините, я вас не понимаю, ответьте \"Да\" или \"Нет\" ")
                         .keyboardMarkup(getInlineKeyboard())

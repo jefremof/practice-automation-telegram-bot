@@ -26,6 +26,11 @@ import ru.itmo.infra.handler.usecase.admin.ban.BanCommand;
 import ru.itmo.infra.handler.usecase.admin.ban.BanConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.banadmin.BanAdminCommand;
 import ru.itmo.infra.handler.usecase.admin.banadmin.BanAdminConfirmationCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ApproveCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ApproveCompanyApprovalRequestConfirmationCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ListCompanyApprovalRequestsCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.RejectCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.RejectCompanyApprovalRequestConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.deletestream.DeleteStreamCommand;
 import ru.itmo.infra.handler.usecase.admin.deletestream.DeleteStreamConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.downloadapplication.DownloadApplicationCommand;
@@ -52,18 +57,34 @@ import ru.itmo.infra.handler.usecase.admin.uploadexcel.UploadExcelHandleCommand;
 import ru.itmo.infra.handler.usecase.help.HelpCommand;
 import ru.itmo.infra.handler.usecase.start.StartCommand;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
-import ru.itmo.infra.handler.usecase.user.companyinfoinput.*;
-import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.*;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.AskingPracticeFormatCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.ChoosePracticePlaceCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.ErrorCompanyInputCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.InfoSubmittedCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.PracticeConfirmationCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.StudentInputConfirmationCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.SubmitCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingApproveNoContractCompanyCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingCompanyAddressCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingCompanyNameCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingCorporateEmailCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingInnCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingLeadJobTitleCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.AskingLeadPhoneNumberCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.CompanyInfoConfirmationCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.CompanyInfoSummaryCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputApproveNoContractCompanyCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputCompanyAddressCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputCompanyNameCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputCorporateEmailCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputInnValidationCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputLeadJobTitleCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputLeadPhoneNumberCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.company.InputPracticeFormatCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.AskingITMOPracticeDepartmentCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.AskingITMOPracticeLeadFullNameCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.InputITMOStudentDepartmentCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.InputITMOStudentLeadFullNameCommand;
-import ru.itmo.infra.handler.usecase.user.studentapplicationinput.StudentDownloadApplicationCommand;
-import ru.itmo.infra.handler.usecase.user.studentapplicationinput.StudentFilledApplicationCommand;
-import ru.itmo.infra.handler.usecase.user.studentapplicationinput.UploadApplicationCommand;
-import ru.itmo.infra.handler.usecase.user.studentapplicationinput.UploadApplicationHandleCommand;
-import ru.itmo.infra.handler.usecase.user.studentregistration.*;
-import ru.itmo.infra.handler.usecase.user.studentstatus.StatusCommand;
 import ru.itmo.infra.handler.usecase.user.guide.GuideMenuCommand;
 import ru.itmo.infra.handler.usecase.user.guide.GuideNavigateCommand;
 import ru.itmo.infra.handler.usecase.user.guide.GuideSectionOpenCommand;
@@ -80,6 +101,16 @@ import ru.itmo.infra.handler.usecase.user.manual.ManualReorderUpCommand;
 import ru.itmo.infra.handler.usecase.user.manual.ManualSubsectionAddCommand;
 import ru.itmo.infra.handler.usecase.user.manual.ManualSubsectionDeleteCommand;
 import ru.itmo.infra.handler.usecase.user.manual.ManualSubsectionDeleteConfirmCommand;
+import ru.itmo.infra.handler.usecase.user.studentapplicationinput.StudentDownloadApplicationCommand;
+import ru.itmo.infra.handler.usecase.user.studentapplicationinput.StudentFilledApplicationCommand;
+import ru.itmo.infra.handler.usecase.user.studentapplicationinput.UploadApplicationCommand;
+import ru.itmo.infra.handler.usecase.user.studentapplicationinput.UploadApplicationHandleCommand;
+import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationConfirmationCommand;
+import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationISUCommand;
+import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationProcessISUCommand;
+import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationProcessStreamCommand;
+import ru.itmo.infra.handler.usecase.user.studentregistration.StudentRegistrationStartCommand;
+import ru.itmo.infra.handler.usecase.user.studentstatus.StatusCommand;
 import ru.itmo.infra.storage.GuideRepository;
 
 import java.io.File;
@@ -99,12 +130,13 @@ public class Handler {
     private static final Map<String, Command> commandsMap = new HashMap<>();
 
     static {
-        // общие
+        // РѕР±С‰РёРµ
         commands.add(new StartCommand());
         commands.add(new HelpCommand());
 
-        // для студентов
+        // РґР»СЏ СЃС‚СѓРґРµРЅС‚РѕРІ
         commands.add(new AskingApproveNoContractCompanyCommand());
+        commands.add(new AskingCompanyAddressCommand());
         commands.add(new AskingCompanyNameCommand());
         commands.add(new AskingCorporateEmailCommand());
         commands.add(new AskingInnCommand());
@@ -113,6 +145,7 @@ public class Handler {
         commands.add(new AskingPracticeFormatCommand());
         commands.add(new CompanyInfoConfirmationCommand());
         commands.add(new CompanyInfoSummaryCommand());
+        commands.add(new InputCompanyAddressCommand());
         commands.add(new InputCompanyNameCommand());
         commands.add(new InputCorporateEmailCommand());
         commands.add(new InputInnValidationCommand());
@@ -129,6 +162,7 @@ public class Handler {
         commands.add(new ErrorCompanyInputCommand());
         commands.add(new InfoSubmittedCommand());
         commands.add(new PracticeConfirmationCommand());
+        commands.add(new SubmitCompanyApprovalRequestCommand());
         commands.add(new StudentInputConfirmationCommand());
 
         commands.add(new UploadApplicationHandleCommand());
@@ -167,14 +201,19 @@ public class Handler {
         commands.add(new ManualSubsectionDeleteCommand());
         commands.add(new ManualSubsectionDeleteConfirmCommand());
 
-        // для админов
+        // РґР»СЏ Р°РґРјРёРЅРѕРІ
         commands.add(new AddAdminCommand());
         commands.add(new BanCommand());
         commands.add(new BanConfirmationCommand());
         commands.add(new BanAdminCommand());
         commands.add(new BanAdminConfirmationCommand());
+        commands.add(new ApproveCompanyApprovalRequestCommand());
+        commands.add(new ApproveCompanyApprovalRequestConfirmationCommand());
         commands.add(new GetBannedCommand());
         commands.add(new ListAdminsCommand());
+        commands.add(new ListCompanyApprovalRequestsCommand());
+        commands.add(new RejectCompanyApprovalRequestCommand());
+        commands.add(new RejectCompanyApprovalRequestConfirmationCommand());
         commands.add(new DeleteStreamCommand());
         commands.add(new DeleteStreamConfirmationCommand());
         commands.add(new DownloadApplicationCommand());
@@ -206,27 +245,29 @@ public class Handler {
     }
 
     public static MessageToUser handleMessage(MessageDTO message) throws Exception {
-        if (message.hasText()) {
-            var commandName = normalizeTelegramCommandToken(message.getText().split(" ")[0]);
-            if (commandsMap.containsKey(commandName)) {
-                return executeCommand(commandsMap.get(commandName), message);
-            }
-        }
-
-        var nextFunc = getNextCommandFunction(message.getChatId());
-
-        if (nextFunc != null) {
-            return executeCommand(nextFunc, message);
-        }
-
         if (!message.hasText()) {
             return MessageToUser.builder().text("").build();
         }
 
-        return MessageToUser.builder().text("Извините, но я не понимаю такую команду. Попробуйте другую или напишите \"/help\" для помощи или \"/start\" для возврата в меню").build();
+        var commandText = message.getText();
+        var commandName = resolveCommandName(commandText);
+        if (commandText.startsWith("/") && commandsMap.containsKey(commandName)) {
+            return executeCommand(commandsMap.get(commandName), message);
+        }
+
+        var nextFunc = getNextCommandFunction(message.getChatId());
+        if (nextFunc != null) {
+            return executeCommand(nextFunc, message);
+        }
+
+        if (!commandsMap.containsKey(commandName)) {
+            return MessageToUser.builder().text("РР·РІРёРЅРёС‚Рµ, РЅРѕ СЏ РЅРµ РїРѕРЅРёРјР°СЋ С‚Р°РєСѓСЋ РєРѕРјР°РЅРґСѓ. РџРѕРїСЂРѕР±СѓР№С‚Рµ РґСЂСѓРіСѓСЋ РёР»Рё РЅР°РїРёС€РёС‚Рµ \"/help\" РґР»СЏ РїРѕРјРѕС‰Рё РёР»Рё \"/start\" РґР»СЏ РІРѕР·РІСЂР°С‚Р° РІ РјРµРЅСЋ").build();
+        }
+
+        return executeCommand(commandsMap.get(commandName), message);
     }
 
-    /** Telegram шлёт /cmd@BotName в меню команд — приводим к ключу {@link #commandsMap}. */
+    /** Telegram С€Р»С‘С‚ /cmd@BotName РІ РјРµРЅСЋ РєРѕРјР°РЅРґ вЂ” РїСЂРёРІРѕРґРёРј Рє РєР»СЋС‡Сѓ {@link #commandsMap}. */
     private static String normalizeTelegramCommandToken(String token) {
         if (token == null || token.isEmpty()) {
             return "";
@@ -236,6 +277,25 @@ public class Handler {
             return token.substring(0, at);
         }
         return token;
+    }
+
+    private static String resolveCommandName(String commandText) {
+        var commandName = normalizeTelegramCommandToken(commandText.split(" ")[0]);
+        if (commandsMap.containsKey(commandName)) {
+            return commandName;
+        }
+
+        var approveCommand = "/approve_company_request";
+        if (commandName.startsWith(approveCommand + "_")) {
+            return approveCommand;
+        }
+
+        var rejectCommand = "/reject_company_request";
+        if (commandName.startsWith(rejectCommand + "_")) {
+            return rejectCommand;
+        }
+
+        return commandName;
     }
 
     private static Command getNextCommandFunction(long chatId) {
@@ -318,7 +378,7 @@ public class Handler {
 
     private static MessageToUser permissionDenied(MessageDTO message) throws InternalException, UnknownUserException {
         ContextHolder.endCommand(message.getChatId());
-        var response = MessageToUser.builder().text("Доступ запрещен").build();
+        var response = MessageToUser.builder().text("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ").build();
         PracticeAutomationBot.sendToUser(response, message.getChatId(), false, null, null);
         return executeCommand(new StartCommand(), message);
     }
@@ -339,14 +399,15 @@ public class Handler {
 
     public static MessageToUser handleCallback(MessageDTO message, String callbackDataString) throws Exception {
         var callbackData = new CallbackData(callbackDataString);
-        if (callbackData.getKey() != null) {
+        if (callbackData.getKey() != null && !callbackData.getKey().isBlank()) {
             mapKeyToFunc(message.getChatId(), callbackData.getKey(), callbackData.getValue());
         }
-        String cmdName = normalizeTelegramCommandToken(callbackData.getCommand());
-        Command cmd = commandsMap.get(cmdName != null && !cmdName.isEmpty() ? cmdName : callbackData.getCommand());
+        var commandName = resolveCommandName(callbackData.getCommand());
+        message.setText(callbackData.getCommand());
+        Command cmd = commandsMap.get(commandName);
         if (cmd == null) {
             return MessageToUser.builder()
-                    .text("Кнопка устарела или неизвестна. Откройте /start.")
+                    .text("РљРЅРѕРїРєР° СѓСЃС‚Р°СЂРµР»Р° РёР»Рё РЅРµРёР·РІРµСЃС‚РЅР°. РћС‚РєСЂРѕР№С‚Рµ /start.")
                     .needRewriting(true)
                     .build();
         }
@@ -397,7 +458,7 @@ public class Handler {
             userCommands = getStudentsCommandsDropOut(status);
             setCommandsForUser(chatId, userCommands);
         } catch (InternalException e) {
-            log.warning("Ошибка обновления команд для " + chatId + ": " + e.getMessage());
+            log.warning("РћС€РёР±РєР° РѕР±РЅРѕРІР»РµРЅРёСЏ РєРѕРјР°РЅРґ РґР»СЏ " + chatId + ": " + e.getMessage());
         }
     }
 
@@ -410,7 +471,7 @@ public class Handler {
         commands.add(new StudentRegistrationStartCommand());
         commands.add(new StudentFilledApplicationCommand());
 
-        // Фильтруем только те, которые доступны для текущего статуса
+        // Р¤РёР»СЊС‚СЂСѓРµРј С‚РѕР»СЊРєРѕ С‚Рµ, РєРѕС‚РѕСЂС‹Рµ РґРѕСЃС‚СѓРїРЅС‹ РґР»СЏ С‚РµРєСѓС‰РµРіРѕ СЃС‚Р°С‚СѓСЃР°
         return commands.stream()
                 .filter(cmd -> {
                     if (cmd instanceof UserCommand) {
@@ -424,7 +485,7 @@ public class Handler {
     private static List<BotCommand> getStudentsCommandsDropOut(StudentStatus status) {
         List<BotCommand> result = new ArrayList<>();
 
-        // Всегда доступные базовые команды
+        // Р’СЃРµРіРґР° РґРѕСЃС‚СѓРїРЅС‹Рµ Р±Р°Р·РѕРІС‹Рµ РєРѕРјР°РЅРґС‹
         addCommandIfExists(result, new StartCommand());
         addCommandIfExists(result, new HelpCommand());
         addCommandIfExists(result, new StatusCommand());
@@ -437,10 +498,10 @@ public class Handler {
             log.warning("Guide commands not added to menu: " + e.getMessage());
         }
 
-        // Команды, зависящие от статуса
+        // РљРѕРјР°РЅРґС‹, Р·Р°РІРёСЃСЏС‰РёРµ РѕС‚ СЃС‚Р°С‚СѓСЃР°
         if (status != null) {
             getAvailableStudentCommands(status).forEach(cmd -> {
-                // Проверяем, что команда не добавлена ранее и доступна
+                // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РєРѕРјР°РЅРґР° РЅРµ РґРѕР±Р°РІР»РµРЅР° СЂР°РЅРµРµ Рё РґРѕСЃС‚СѓРїРЅР°
                 if (result.stream().noneMatch(bc -> bc.getCommand().equals(cmd.getName())) &&
                         (!(cmd instanceof UserCommand) || ((UserCommand) cmd).isAvailableForStatus(status))) {
                     addCommandIfExists(result, cmd);
@@ -472,7 +533,7 @@ public class Handler {
     public static List<Command> getAdminCommands(long chatId) {
         try {
             ContextHolder.getEduStreamName(chatId);
-            return List.of(new StartCommand());
+            return List.of(new StartCommand(), new ListCompanyApprovalRequestsCommand());
         } catch (UnknownUserException ignored) { }
         return List.of(
                 new HelpCommand(),
@@ -481,6 +542,9 @@ public class Handler {
                 new ManualEditStartCommand(),
                 new BanCommand(),
                 new BanAdminCommand(),
+                new ListCompanyApprovalRequestsCommand(),
+                new ApproveCompanyApprovalRequestCommand(),
+                new RejectCompanyApprovalRequestCommand(),
                 new DeleteStreamCommand(),
                 new DownloadApplicationCommand(),
                 new ExportExcelCommand(),
@@ -510,18 +574,18 @@ public class Handler {
             );
             telegramClient.execute(setCommands);
         } catch (TelegramApiException e) {
-            log.severe("Ошибка установки команд: " + e.getMessage());
+            log.severe("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РєРѕРјР°РЅРґ: " + e.getMessage());
         }
     }
 
     public static StudentStatus getStudentStatus(long chatId) {
         try {
-            // Сначала пробуем получить имя потока
+            // РЎРЅР°С‡Р°Р»Р° РїСЂРѕР±СѓРµРј РїРѕР»СѓС‡РёС‚СЊ РёРјСЏ РїРѕС‚РѕРєР°
             String streamName;
             try {
                 streamName = ContextHolder.getEduStreamName(chatId);
             } catch (UnknownUserException e) {
-                // Если нет в контексте, пробуем получить из базы
+                // Р•СЃР»Рё РЅРµС‚ РІ РєРѕРЅС‚РµРєСЃС‚Рµ, РїСЂРѕР±СѓРµРј РїРѕР»СѓС‡РёС‚СЊ РёР· Р±Р°Р·С‹
                 var eduOpt = StudentService.getNewestStudentEduStreamNameByChatId(chatId);
                 if (eduOpt.isEmpty()) {
                     return StudentStatus.NOT_REGISTERED;
@@ -530,7 +594,7 @@ public class Handler {
                 ContextHolder.setEduStreamName(chatId, streamName);
             }
 
-            // Получаем студента
+            // РџРѕР»СѓС‡Р°РµРј СЃС‚СѓРґРµРЅС‚Р°
             var studentOpt = StudentService.findStudentByChatIdAndEduStreamName(chatId, streamName);
             if (studentOpt.isPresent()) {
                 return studentOpt.get().getStatus();
