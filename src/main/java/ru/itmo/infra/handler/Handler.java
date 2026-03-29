@@ -130,11 +130,11 @@ public class Handler {
     private static final Map<String, Command> commandsMap = new HashMap<>();
 
     static {
-        // Общие
+        // общие
         commands.add(new StartCommand());
         commands.add(new HelpCommand());
 
-        // Для студентов
+        // для студентов
         commands.add(new AskingApproveNoContractCompanyCommand());
         commands.add(new AskingCompanyAddressCommand());
         commands.add(new AskingCompanyNameCommand());
@@ -201,7 +201,7 @@ public class Handler {
         commands.add(new ManualSubsectionDeleteCommand());
         commands.add(new ManualSubsectionDeleteConfirmCommand());
 
-        // Для админов
+        // для админов
         commands.add(new AddAdminCommand());
         commands.add(new BanCommand());
         commands.add(new BanConfirmationCommand());
@@ -269,7 +269,7 @@ public class Handler {
         return executeCommand(commandsMap.get(commandName), message);
     }
 
-    /** Telegram шлет /cmd@BotName в меню команд, приводим к ключу {@link #commandsMap}. */
+    /** Telegram шлёт /cmd@BotName в меню команд — приводим к ключу {@link #commandsMap}. */
     private static String normalizeTelegramCommandToken(String token) {
         if (token == null || token.isEmpty()) {
             return "";
@@ -473,7 +473,7 @@ public class Handler {
         commands.add(new StudentRegistrationStartCommand());
         commands.add(new StudentFilledApplicationCommand());
 
-        // Фильтруем только те команды, которые доступны для текущего статуса.
+        // Фильтруем только те, которые доступны для текущего статуса.
         return commands.stream()
                 .filter(cmd -> {
                     if (cmd instanceof UserCommand) {
@@ -487,7 +487,7 @@ public class Handler {
     private static List<BotCommand> getStudentsCommandsDropOut(StudentStatus status) {
         List<BotCommand> result = new ArrayList<>();
 
-        // Всегда доступные базовые команды.
+        // Всегда доступные базовые команды
         addCommandIfExists(result, new StartCommand());
         addCommandIfExists(result, new HelpCommand());
         addCommandIfExists(result, new StatusCommand());
@@ -500,10 +500,10 @@ public class Handler {
             log.warning("Guide commands not added to menu: " + e.getMessage());
         }
 
-        // Команды, зависящие от статуса.
+        // Команды, зависящие от статуса
         if (status != null) {
             getAvailableStudentCommands(status).forEach(cmd -> {
-                // Проверяем, что команда еще не добавлена и доступна для статуса.
+                // Проверяем, что команда не добавлена ранее и доступна
                 if (result.stream().noneMatch(bc -> bc.getCommand().equals(cmd.getName())) &&
                         (!(cmd instanceof UserCommand) || ((UserCommand) cmd).isAvailableForStatus(status))) {
                     addCommandIfExists(result, cmd);
@@ -582,12 +582,12 @@ public class Handler {
 
     public static StudentStatus getStudentStatus(long chatId) {
         try {
-            // Сначала пробуем получить имя потока.
+            // Сначала пробуем получить имя потока
             String streamName;
             try {
                 streamName = ContextHolder.getEduStreamName(chatId);
             } catch (UnknownUserException e) {
-                // Если нет в контексте, пробуем получить из базы.
+                // Если нет в контексте, пробуем получить из базы
                 var eduOpt = StudentService.getNewestStudentEduStreamNameByChatId(chatId);
                 if (eduOpt.isEmpty()) {
                     return StudentStatus.NOT_REGISTERED;
@@ -596,7 +596,7 @@ public class Handler {
                 ContextHolder.setEduStreamName(chatId, streamName);
             }
 
-            // Получаем студента.
+            // Получаем студента
             var studentOpt = StudentService.findStudentByChatIdAndEduStreamName(chatId, streamName);
             if (studentOpt.isPresent()) {
                 return studentOpt.get().getStatus();
