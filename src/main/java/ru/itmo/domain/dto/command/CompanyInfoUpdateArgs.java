@@ -15,8 +15,11 @@ public class CompanyInfoUpdateArgs {
     private PracticeFormat practiceFormat;
     private long inn;
     private String companyName;
+    private String companyAddress;
     private String companyLeadFullName;
     private String companyLeadPhone;
     private String companyLeadEmail;
     private String companyLeadJobTitle;
+    private boolean presentInITMOAgreementFile;
+    private boolean requiresSpbOfficeApproval;
 }

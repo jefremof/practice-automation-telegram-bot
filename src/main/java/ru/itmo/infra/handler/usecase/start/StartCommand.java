@@ -18,6 +18,7 @@ import ru.itmo.domain.type.StudentStatus;
 import ru.itmo.exception.BadRequestException;
 import ru.itmo.exception.InternalException;
 import ru.itmo.infra.handler.Handler;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ListCompanyApprovalRequestsCommand;
 import ru.itmo.infra.handler.usecase.admin.gotostream.GotoStreamCommand;
 import ru.itmo.infra.handler.usecase.admin.initedustream.InitEduStreamCommand;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
@@ -45,7 +46,6 @@ public class StartCommand implements UserCommand {
         }
 
         return userStartCommand(message);
-
     }
 
     private MessageToUser bannedStartCommand(MessageDTO message) {
@@ -93,8 +93,6 @@ public class StartCommand implements UserCommand {
                 .needRewriting(true)
                 .build();
     }
-
-
     @Override
     public boolean isNextCallNeeded() {
         return false;
@@ -144,6 +142,16 @@ public class StartCommand implements UserCommand {
                 InlineKeyboardButton.builder()
                         .text(helpIcon + " Справка с командами")
                         .callbackData(helpCallbackData.toString())
+                        .build()
+        ));
+
+        var requestsCallbackData = CallbackData.builder()
+                .command(new ListCompanyApprovalRequestsCommand().getName())
+                .build();
+        markupBuilder.keyboardRow(new InlineKeyboardRow(
+                InlineKeyboardButton.builder()
+                        .text("Заявки на компании")
+                        .callbackData(requestsCallbackData.toString())
                         .build()
         ));
 
@@ -200,4 +208,6 @@ public class StartCommand implements UserCommand {
         });
 
         return markupBuilder.build();
-    }}
+    }
+
+}

@@ -26,6 +26,11 @@ import ru.itmo.infra.handler.usecase.admin.ban.BanCommand;
 import ru.itmo.infra.handler.usecase.admin.ban.BanConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.banadmin.BanAdminCommand;
 import ru.itmo.infra.handler.usecase.admin.banadmin.BanAdminConfirmationCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ApproveCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ApproveCompanyApprovalRequestConfirmationCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.ListCompanyApprovalRequestsCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.RejectCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.admin.companyapproval.RejectCompanyApprovalRequestConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.deletestream.DeleteStreamCommand;
 import ru.itmo.infra.handler.usecase.admin.deletestream.DeleteStreamConfirmationCommand;
 import ru.itmo.infra.handler.usecase.admin.downloadapplication.DownloadApplicationCommand;
@@ -88,6 +93,7 @@ public class Handler {
 
         // для студентов
         commands.add(new AskingApproveNoContractCompanyCommand());
+        commands.add(new AskingCompanyAddressCommand());
         commands.add(new AskingCompanyNameCommand());
         commands.add(new AskingCorporateEmailCommand());
         commands.add(new AskingInnCommand());
@@ -96,6 +102,7 @@ public class Handler {
         commands.add(new AskingPracticeFormatCommand());
         commands.add(new CompanyInfoConfirmationCommand());
         commands.add(new CompanyInfoSummaryCommand());
+        commands.add(new InputCompanyAddressCommand());
         commands.add(new InputCompanyNameCommand());
         commands.add(new InputCorporateEmailCommand());
         commands.add(new InputInnValidationCommand());
@@ -112,6 +119,7 @@ public class Handler {
         commands.add(new ErrorCompanyInputCommand());
         commands.add(new InfoSubmittedCommand());
         commands.add(new PracticeConfirmationCommand());
+        commands.add(new SubmitCompanyApprovalRequestCommand());
         commands.add(new StudentInputConfirmationCommand());
 
         commands.add(new UploadApplicationHandleCommand());
@@ -133,8 +141,13 @@ public class Handler {
         commands.add(new BanConfirmationCommand());
         commands.add(new BanAdminCommand());
         commands.add(new BanAdminConfirmationCommand());
+        commands.add(new ApproveCompanyApprovalRequestCommand());
+        commands.add(new ApproveCompanyApprovalRequestConfirmationCommand());
         commands.add(new GetBannedCommand());
         commands.add(new ListAdminsCommand());
+        commands.add(new ListCompanyApprovalRequestsCommand());
+        commands.add(new RejectCompanyApprovalRequestCommand());
+        commands.add(new RejectCompanyApprovalRequestConfirmationCommand());
         commands.add(new DeleteStreamCommand());
         commands.add(new DeleteStreamConfirmationCommand());
         commands.add(new DownloadApplicationCommand());
@@ -166,24 +179,46 @@ public class Handler {
     }
 
     public static MessageToUser handleMessage(MessageDTO message) throws Exception {
-        var nextFunc = getNextCommandFunction(message.getChatId());
-
-        if (nextFunc != null) {
-            return executeCommand(nextFunc, message);
-        }
-
         if (!message.hasText()) {
             return MessageToUser.builder().text("").build();
         }
 
         var commandText = message.getText();
-        var commandName = commandText.split(" ")[0];
+        var commandName = resolveCommandName(commandText);
+        if (commandText.startsWith("/") && commandsMap.containsKey(commandName)) {
+            return executeCommand(commandsMap.get(commandName), message);
+        }
+
+        var nextFunc = getNextCommandFunction(message.getChatId());
+        if (nextFunc != null) {
+            return executeCommand(nextFunc, message);
+        }
+
         if (!commandsMap.containsKey(commandName)) {
             return MessageToUser.builder().text("Извините, но я не понимаю такую команду. Попробуйте другую или напишите \"/help\" для помощи или \"/start\" для возврата в меню").build();
         }
 
         var command = commandsMap.get(commandName);
         return executeCommand(command, message);
+    }
+
+    private static String resolveCommandName(String commandText) {
+        var commandName = commandText.split(" ")[0];
+        if (commandsMap.containsKey(commandName)) {
+            return commandName;
+        }
+
+        var approveCommand = "/approve_company_request";
+        if (commandName.startsWith(approveCommand + "_")) {
+            return approveCommand;
+        }
+
+        var rejectCommand = "/reject_company_request";
+        if (commandName.startsWith(rejectCommand + "_")) {
+            return rejectCommand;
+        }
+
+        return commandName;
     }
 
     private static Command getNextCommandFunction(long chatId) {
@@ -287,10 +322,12 @@ public class Handler {
 
     public static MessageToUser handleCallback(MessageDTO message, String callbackDataString) throws Exception {
         var callbackData = new CallbackData(callbackDataString);
-        if (callbackData.getKey() != null) {
+        if (callbackData.getKey() != null && !callbackData.getKey().isBlank()) {
             mapKeyToFunc(message.getChatId(), callbackData.getKey(), callbackData.getValue());
         }
-        return executeCommand(commandsMap.get(callbackData.getCommand()), message);
+        var commandName = resolveCommandName(callbackData.getCommand());
+        message.setText(callbackData.getCommand());
+        return executeCommand(commandsMap.get(commandName), message);
     }
 
     public static File getFileFromMessage(MessageDTO message) throws TelegramApiException, InvalidMessageException {
@@ -404,13 +441,16 @@ public class Handler {
     public static List<Command> getAdminCommands(long chatId) {
         try {
             ContextHolder.getEduStreamName(chatId);
-            return List.of(new StartCommand());
+            return List.of(new StartCommand(), new ListCompanyApprovalRequestsCommand());
         } catch (UnknownUserException ignored) { }
         return List.of(
                 new HelpCommand(),
                 new StartCommand(),
                 new BanCommand(),
                 new BanAdminCommand(),
+                new ListCompanyApprovalRequestsCommand(),
+                new ApproveCompanyApprovalRequestCommand(),
+                new RejectCompanyApprovalRequestCommand(),
                 new DeleteStreamCommand(),
                 new DownloadApplicationCommand(),
                 new ExportExcelCommand(),

@@ -6,7 +6,6 @@ import ru.itmo.bot.MessageDTO;
 import ru.itmo.bot.MessageToUser;
 import ru.itmo.domain.dto.command.CompanyInfoUpdateArgs;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
-import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.AskingITMOPracticeLeadFullNameCommand;
 
 public class InputCompanyNameCommand implements UserCommand {
     @SneakyThrows
@@ -24,7 +23,7 @@ public class InputCompanyNameCommand implements UserCommand {
         var dto = (CompanyInfoUpdateArgs) ContextHolder.getCommandData(chatId);
         dto.setCompanyName(companyName);
         ContextHolder.setCommandData(chatId, dto);
-        ContextHolder.setNextCommand(chatId, new AskingITMOPracticeLeadFullNameCommand());
+        ContextHolder.setNextCommand(chatId, new AskingCompanyAddressCommand());
         return MessageToUser.builder()
                 .text("")
                 .keyboardMarkup(getInlineKeyboard())
