@@ -53,7 +53,7 @@ public class StartCommand implements UserCommand {
 
     private MessageToUser bannedStartCommand(MessageDTO message) {
         return MessageToUser.builder()
-                .text("Рљ СЃРѕР¶Р°Р»РµРЅРёСЋ, РІС‹ Р±С‹Р»Рё Р·Р°Р±Р°РЅРµРЅС‹ Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂРѕРј. Р”РѕСЃС‚СѓРї РєРѕ РІСЃРµРј РєРѕРјР°РЅРґР°Рј Р·Р°РїСЂРµС‰РµРЅ. Р”Р»СЏ СЂР°Р·Р±Р°РЅР° С‚СЂРµР±СѓРµС‚СЃСЏ СЃРІСЏР·Р°С‚СЊСЃСЏ СЃ РїСЂРµРїРѕРґР°РІР°С‚РµР»РµРј Рё РІС‹СЏСЃРЅРёС‚СЊ РїСЂРёС‡РёРЅСѓ Р±Р°РЅР°")
+                .text("К сожалению, вы были забанены администратором. Доступ ко всем командам запрещен. Для разбана требуется связаться с преподавателем и выяснить причину бана")
                 .needRewriting(true)
                 .build();
     }
@@ -67,7 +67,7 @@ public class StartCommand implements UserCommand {
         }
 
         return MessageToUser.builder()
-                .text("РђРґРјРёРЅ РїР°РЅРµР»СЊ\n\nРћС‚СЃСЋРґР° РІС‹ РјРѕР¶РµС‚Рµ СѓРїСЂР°РІР»СЏС‚СЊ РїРѕС‚РѕРєР°РјРё СЃС‚СѓРґРµРЅС‚РѕРІ Рё РѕС‚СЃР»РµР¶РёРІР°С‚СЊ РёС… СЃС‚Р°С‚СѓСЃ!\n\nР’С‹Р±РµСЂРёС‚Рµ РїРѕС‚РѕРє СЃ РєРѕС‚РѕСЂС‹Рј С…РѕС‚РёС‚Рµ СЂР°Р±РѕС‚Р°С‚СЊ РёР»Рё РІРІРµРґРёС‚Рµ РєРѕРјР°РЅРґСѓ (`/help` РґР»СЏ РїРѕРјРѕС‰Рё)")
+                .text("Админ панель\n\nОтсюда вы можете управлять потоками студентов и отслеживать их статус!\n\nВыберите поток с которым хотите работать или введите команду (`/help` для помощи)")
                 .keyboardMarkup(getAdminKeyboard(streamNames))
                 .needRewriting(true)
                 .build();
@@ -91,7 +91,7 @@ public class StartCommand implements UserCommand {
         }
 
         return MessageToUser.builder()
-                .text("Р“Р»Р°РІРЅРѕРµ РјРµРЅСЋ СЃС‚СѓРґРµРЅС‚Р°\n\nР—РґРµСЃСЊ РІС‹ РјРѕР¶РµС‚Рµ СѓРїСЂР°РІР»СЏС‚СЊ СЃРІРѕРµР№ РїСЂР°РєС‚РёРєРѕР№")
+                .text("Главное меню студента\n\nЗдесь вы можете управлять своей практикой")
                 .keyboardMarkup(getUserKeyboard(status))
                 .needRewriting(true)
                 .build();
@@ -109,7 +109,7 @@ public class StartCommand implements UserCommand {
 
     @Override
     public String getDescription() {
-        return "Р“Р»Р°РІРЅРѕРµ РјРµРЅСЋ";
+        return "Главное меню";
     }
 
     private static ReplyKeyboard getAdminKeyboard(List<String> streamNames) {
@@ -134,14 +134,14 @@ public class StartCommand implements UserCommand {
                 .build();
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text(registerIcon + " Р”РѕР±Р°РІРёС‚СЊ РЅРѕРІС‹Р№ РїРѕС‚РѕРє")
+                        .text(registerIcon + " Добавить новый поток")
                         .callbackData(initStreamCallbackData.toString())
                         .build()
         ));
 
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text("рџ“– РћС‚РєСЂС‹С‚СЊ РјР°РЅСѓР°Р»")
+                        .text("📖 Открыть мануал")
                         .callbackData(CallbackData.builder()
                                 .command(GuideMenuCommand.COMMAND_NAME)
                                 .build()
@@ -151,7 +151,7 @@ public class StartCommand implements UserCommand {
 
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text("вњЏпёЏ Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РјР°РЅСѓР°Р»")
+                        .text("✏️ Редактировать мануал")
                         .callbackData(CallbackData.builder()
                                 .command(ManualEditStartCommand.COMMAND_NAME)
                                 .build()
@@ -164,7 +164,7 @@ public class StartCommand implements UserCommand {
                 .build();
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text(helpIcon + " РЎРїСЂР°РІРєР° СЃ РєРѕРјР°РЅРґР°РјРё")
+                        .text(helpIcon + " Справка с командами")
                         .callbackData(helpCallbackData.toString())
                         .build()
         ));
@@ -174,7 +174,7 @@ public class StartCommand implements UserCommand {
                 .build();
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text("Р—Р°СЏРІРєРё РЅР° РєРѕРјРїР°РЅРёРё")
+                        .text("Заявки на компании")
                         .callbackData(requestsCallbackData.toString())
                         .build()
         ));
@@ -187,7 +187,7 @@ public class StartCommand implements UserCommand {
                 .keyboardRow(
                         new InlineKeyboardRow(
                                 InlineKeyboardButton.builder()
-                                        .text(registerIcon + " Р РµРіРёСЃС‚СЂР°С†РёСЏ")
+                                        .text(registerIcon + " Регистрация")
                                         .callbackData(
                                                 CallbackData.builder()
                                                         .command(new StudentRegistrationStartCommand().getName())
@@ -206,10 +206,10 @@ public class StartCommand implements UserCommand {
 
         var markupBuilder = InlineKeyboardMarkup.builder();
 
-        // Р”РѕР±Р°РІРёРј РєРЅРѕРїРєСѓ "РњРѕР№ СЃС‚Р°С‚СѓСЃ" РІ Р»СЋР±РѕРј СЃР»СѓС‡Р°Рµ
+        // Добавим кнопку "Мой статус" в любом случае.
         markupBuilder.keyboardRow(new InlineKeyboardRow(
                 InlineKeyboardButton.builder()
-                        .text("РњРѕР№ СЃС‚Р°С‚СѓСЃ")
+                        .text("Мой статус")
                         .callbackData(CallbackData.builder()
                                 .command(new StatusCommand().getName())
                                 .build()
@@ -219,7 +219,7 @@ public class StartCommand implements UserCommand {
 
         appendGuideSectionRows(markupBuilder);
 
-        // Р”РѕР±Р°РІР»СЏРµРј РѕСЃС‚Р°Р»СЊРЅС‹Рµ РєРѕРјР°РЅРґС‹
+        // Добавляем остальные команды, доступные для статуса.
         Handler.getAvailableStudentCommands(status).forEach(cmd -> {
             if (cmd instanceof UserCommand userCmd && !cmd.getName().equals(new StatusCommand().getName())) {
                 markupBuilder.keyboardRow(new InlineKeyboardRow(

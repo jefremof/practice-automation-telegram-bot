@@ -130,11 +130,11 @@ public class Handler {
     private static final Map<String, Command> commandsMap = new HashMap<>();
 
     static {
-        // РѕР±С‰РёРµ
+        // Общие
         commands.add(new StartCommand());
         commands.add(new HelpCommand());
 
-        // РґР»СЏ СЃС‚СѓРґРµРЅС‚РѕРІ
+        // Для студентов
         commands.add(new AskingApproveNoContractCompanyCommand());
         commands.add(new AskingCompanyAddressCommand());
         commands.add(new AskingCompanyNameCommand());
@@ -201,7 +201,7 @@ public class Handler {
         commands.add(new ManualSubsectionDeleteCommand());
         commands.add(new ManualSubsectionDeleteConfirmCommand());
 
-        // РґР»СЏ Р°РґРјРёРЅРѕРІ
+        // Для админов
         commands.add(new AddAdminCommand());
         commands.add(new BanCommand());
         commands.add(new BanConfirmationCommand());
@@ -261,13 +261,15 @@ public class Handler {
         }
 
         if (!commandsMap.containsKey(commandName)) {
-            return MessageToUser.builder().text("РР·РІРёРЅРёС‚Рµ, РЅРѕ СЏ РЅРµ РїРѕРЅРёРјР°СЋ С‚Р°РєСѓСЋ РєРѕРјР°РЅРґСѓ. РџРѕРїСЂРѕР±СѓР№С‚Рµ РґСЂСѓРіСѓСЋ РёР»Рё РЅР°РїРёС€РёС‚Рµ \"/help\" РґР»СЏ РїРѕРјРѕС‰Рё РёР»Рё \"/start\" РґР»СЏ РІРѕР·РІСЂР°С‚Р° РІ РјРµРЅСЋ").build();
+            return MessageToUser.builder()
+                    .text("Извините, но я не понимаю такую команду. Попробуйте другую или напишите \"/help\" для помощи или \"/start\" для возврата в меню")
+                    .build();
         }
 
         return executeCommand(commandsMap.get(commandName), message);
     }
 
-    /** Telegram С€Р»С‘С‚ /cmd@BotName РІ РјРµРЅСЋ РєРѕРјР°РЅРґ вЂ” РїСЂРёРІРѕРґРёРј Рє РєР»СЋС‡Сѓ {@link #commandsMap}. */
+    /** Telegram шлет /cmd@BotName в меню команд, приводим к ключу {@link #commandsMap}. */
     private static String normalizeTelegramCommandToken(String token) {
         if (token == null || token.isEmpty()) {
             return "";
@@ -378,7 +380,7 @@ public class Handler {
 
     private static MessageToUser permissionDenied(MessageDTO message) throws InternalException, UnknownUserException {
         ContextHolder.endCommand(message.getChatId());
-        var response = MessageToUser.builder().text("Р”РѕСЃС‚СѓРї Р·Р°РїСЂРµС‰РµРЅ").build();
+        var response = MessageToUser.builder().text("Доступ запрещен").build();
         PracticeAutomationBot.sendToUser(response, message.getChatId(), false, null, null);
         return executeCommand(new StartCommand(), message);
     }
@@ -407,7 +409,7 @@ public class Handler {
         Command cmd = commandsMap.get(commandName);
         if (cmd == null) {
             return MessageToUser.builder()
-                    .text("РљРЅРѕРїРєР° СѓСЃС‚Р°СЂРµР»Р° РёР»Рё РЅРµРёР·РІРµСЃС‚РЅР°. РћС‚РєСЂРѕР№С‚Рµ /start.")
+                    .text("Кнопка устарела или неизвестна. Откройте /start.")
                     .needRewriting(true)
                     .build();
         }
@@ -458,7 +460,7 @@ public class Handler {
             userCommands = getStudentsCommandsDropOut(status);
             setCommandsForUser(chatId, userCommands);
         } catch (InternalException e) {
-            log.warning("РћС€РёР±РєР° РѕР±РЅРѕРІР»РµРЅРёСЏ РєРѕРјР°РЅРґ РґР»СЏ " + chatId + ": " + e.getMessage());
+            log.warning("Ошибка обновления команд для " + chatId + ": " + e.getMessage());
         }
     }
 
@@ -471,7 +473,7 @@ public class Handler {
         commands.add(new StudentRegistrationStartCommand());
         commands.add(new StudentFilledApplicationCommand());
 
-        // Р¤РёР»СЊС‚СЂСѓРµРј С‚РѕР»СЊРєРѕ С‚Рµ, РєРѕС‚РѕСЂС‹Рµ РґРѕСЃС‚СѓРїРЅС‹ РґР»СЏ С‚РµРєСѓС‰РµРіРѕ СЃС‚Р°С‚СѓСЃР°
+        // Фильтруем только те команды, которые доступны для текущего статуса.
         return commands.stream()
                 .filter(cmd -> {
                     if (cmd instanceof UserCommand) {
@@ -485,7 +487,7 @@ public class Handler {
     private static List<BotCommand> getStudentsCommandsDropOut(StudentStatus status) {
         List<BotCommand> result = new ArrayList<>();
 
-        // Р’СЃРµРіРґР° РґРѕСЃС‚СѓРїРЅС‹Рµ Р±Р°Р·РѕРІС‹Рµ РєРѕРјР°РЅРґС‹
+        // Всегда доступные базовые команды.
         addCommandIfExists(result, new StartCommand());
         addCommandIfExists(result, new HelpCommand());
         addCommandIfExists(result, new StatusCommand());
@@ -498,10 +500,10 @@ public class Handler {
             log.warning("Guide commands not added to menu: " + e.getMessage());
         }
 
-        // РљРѕРјР°РЅРґС‹, Р·Р°РІРёСЃСЏС‰РёРµ РѕС‚ СЃС‚Р°С‚СѓСЃР°
+        // Команды, зависящие от статуса.
         if (status != null) {
             getAvailableStudentCommands(status).forEach(cmd -> {
-                // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РєРѕРјР°РЅРґР° РЅРµ РґРѕР±Р°РІР»РµРЅР° СЂР°РЅРµРµ Рё РґРѕСЃС‚СѓРїРЅР°
+                // Проверяем, что команда еще не добавлена и доступна для статуса.
                 if (result.stream().noneMatch(bc -> bc.getCommand().equals(cmd.getName())) &&
                         (!(cmd instanceof UserCommand) || ((UserCommand) cmd).isAvailableForStatus(status))) {
                     addCommandIfExists(result, cmd);
@@ -574,18 +576,18 @@ public class Handler {
             );
             telegramClient.execute(setCommands);
         } catch (TelegramApiException e) {
-            log.severe("РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РєРѕРјР°РЅРґ: " + e.getMessage());
+            log.severe("Ошибка установки команд: " + e.getMessage());
         }
     }
 
     public static StudentStatus getStudentStatus(long chatId) {
         try {
-            // РЎРЅР°С‡Р°Р»Р° РїСЂРѕР±СѓРµРј РїРѕР»СѓС‡РёС‚СЊ РёРјСЏ РїРѕС‚РѕРєР°
+            // Сначала пробуем получить имя потока.
             String streamName;
             try {
                 streamName = ContextHolder.getEduStreamName(chatId);
             } catch (UnknownUserException e) {
-                // Р•СЃР»Рё РЅРµС‚ РІ РєРѕРЅС‚РµРєСЃС‚Рµ, РїСЂРѕР±СѓРµРј РїРѕР»СѓС‡РёС‚СЊ РёР· Р±Р°Р·С‹
+                // Если нет в контексте, пробуем получить из базы.
                 var eduOpt = StudentService.getNewestStudentEduStreamNameByChatId(chatId);
                 if (eduOpt.isEmpty()) {
                     return StudentStatus.NOT_REGISTERED;
@@ -594,7 +596,7 @@ public class Handler {
                 ContextHolder.setEduStreamName(chatId, streamName);
             }
 
-            // РџРѕР»СѓС‡Р°РµРј СЃС‚СѓРґРµРЅС‚Р°
+            // Получаем студента.
             var studentOpt = StudentService.findStudentByChatIdAndEduStreamName(chatId, streamName);
             if (studentOpt.isPresent()) {
                 return studentOpt.get().getStatus();
