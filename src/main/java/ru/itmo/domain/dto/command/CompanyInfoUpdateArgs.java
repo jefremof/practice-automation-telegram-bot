@@ -24,4 +24,5 @@ public class CompanyInfoUpdateArgs {
     private String companyLeadJobTitle;
     private boolean presentInITMOAgreementFile;
     private boolean requiresSpbOfficeApproval;
+    private boolean requiresCompanyName;
 }

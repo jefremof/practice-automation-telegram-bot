@@ -32,6 +32,7 @@ public class InputInnValidationCommand implements UserCommand {
 
         dto.setInn(innResponse.getInn());
         dto.setCompanyName(innResponse.getCompanyName());
+        dto.setRequiresCompanyName(innResponse.getCompanyName() == null);
         dto.setPresentInITMOAgreementFile(innResponse.isPresentInITMOAgreementFile());
         dto.setRequiresSpbOfficeApproval(false);
         ContextHolder.setCommandData(chatId, dto);
@@ -44,7 +45,7 @@ public class InputInnValidationCommand implements UserCommand {
         if (needsSpbOfficeApproval) {
             dto.setRequiresSpbOfficeApproval(true);
             ContextHolder.setCommandData(chatId, dto);
-            ContextHolder.setNextCommand(chatId, innResponse.getCompanyName() == null
+            ContextHolder.setNextCommand(chatId, dto.isRequiresCompanyName()
                     ? new AskingCompanyNameCommand()
                     : new AskingCompanyAddressCommand());
             var text = innResponse.isNonSpbCompany() && innResponse.getCompanyName() != null

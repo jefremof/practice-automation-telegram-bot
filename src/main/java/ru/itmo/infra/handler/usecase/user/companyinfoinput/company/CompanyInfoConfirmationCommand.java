@@ -9,6 +9,7 @@ import ru.itmo.domain.dto.command.CompanyInfoUpdateArgs;
 import ru.itmo.infra.handler.usecase.user.UserCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.InfoSubmittedCommand;
 import ru.itmo.infra.handler.usecase.user.companyinfoinput.SubmitCompanyApprovalRequestCommand;
+import ru.itmo.infra.handler.usecase.user.companyinfoinput.itmo.AskingITMOPracticeLeadFullNameCommand;
 
 public class CompanyInfoConfirmationCommand implements UserCommand {
     @Override
@@ -28,7 +29,13 @@ public class CompanyInfoConfirmationCommand implements UserCommand {
                         .needRewriting(false)
                         .build();
             case "Нет":
-                ContextHolder.setNextCommand(chatId, new AskingCompanyNameCommand());
+                if (dto.isRequiresCompanyName()) {
+                    ContextHolder.setNextCommand(chatId, new AskingCompanyNameCommand());
+                } else if (dto.isRequiresSpbOfficeApproval()) {
+                    ContextHolder.setNextCommand(chatId, new AskingCompanyAddressCommand());
+                } else {
+                    ContextHolder.setNextCommand(chatId, new AskingITMOPracticeLeadFullNameCommand());
+                }
                 return MessageToUser.builder()
                         .text("")
                         .keyboardMarkup(new ReplyKeyboardRemove(true))
