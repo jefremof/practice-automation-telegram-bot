@@ -26,19 +26,20 @@ public class CompanyApprovalRequestRepository {
                     company_name,
                     company_address,
                     practice_format,
+                    practice_format_id,
                     company_lead_fullname,
                     company_lead_phone,
                     company_lead_email,
                     company_lead_job_title,
                     requires_spb_office_approval,
                     status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id;
                 """
         )) {
             fillDraft(statement, request);
-            statement.setBoolean(11, request.isRequiresSpbOfficeApproval());
-            statement.setObject(12, request.getStatus(), Types.OTHER);
+            statement.setBoolean(12, request.isRequiresSpbOfficeApproval());
+            statement.setObject(13, request.getStatus(), Types.OTHER);
 
             var rs = statement.executeQuery();
             rs.next();
@@ -56,6 +57,7 @@ public class CompanyApprovalRequestRepository {
                     company_name = ?,
                     company_address = ?,
                     practice_format = ?,
+                    practice_format_id = ?,
                     company_lead_fullname = ?,
                     company_lead_phone = ?,
                     company_lead_email = ?,
@@ -69,12 +71,17 @@ public class CompanyApprovalRequestRepository {
             statement.setString(2, request.getCompanyName());
             statement.setString(3, request.getCompanyAddress());
             statement.setObject(4, request.getPracticeFormat(), Types.OTHER);
-            statement.setString(5, request.getCompanyLeadFullName());
-            statement.setString(6, request.getCompanyLeadPhone());
-            statement.setString(7, request.getCompanyLeadEmail());
-            statement.setString(8, request.getCompanyLeadJobTitle());
-            statement.setBoolean(9, request.isRequiresSpbOfficeApproval());
-            statement.setLong(10, request.getId());
+            if (request.getPracticeFormatId() == null) {
+                statement.setNull(5, Types.BIGINT);
+            } else {
+                statement.setLong(5, request.getPracticeFormatId());
+            }
+            statement.setString(6, request.getCompanyLeadFullName());
+            statement.setString(7, request.getCompanyLeadPhone());
+            statement.setString(8, request.getCompanyLeadEmail());
+            statement.setString(9, request.getCompanyLeadJobTitle());
+            statement.setBoolean(10, request.isRequiresSpbOfficeApproval());
+            statement.setLong(11, request.getId());
             return statement.executeUpdate() == 1;
         } catch (SQLException ex) {
             throw handleAndWrapSQLException(ex);
@@ -157,10 +164,15 @@ public class CompanyApprovalRequestRepository {
         statement.setString(4, request.getCompanyName());
         statement.setString(5, request.getCompanyAddress());
         statement.setObject(6, request.getPracticeFormat(), Types.OTHER);
-        statement.setString(7, request.getCompanyLeadFullName());
-        statement.setString(8, request.getCompanyLeadPhone());
-        statement.setString(9, request.getCompanyLeadEmail());
-        statement.setString(10, request.getCompanyLeadJobTitle());
+        if (request.getPracticeFormatId() == null) {
+            statement.setNull(7, Types.BIGINT);
+        } else {
+            statement.setLong(7, request.getPracticeFormatId());
+        }
+        statement.setString(8, request.getCompanyLeadFullName());
+        statement.setString(9, request.getCompanyLeadPhone());
+        statement.setString(10, request.getCompanyLeadEmail());
+        statement.setString(11, request.getCompanyLeadJobTitle());
     }
 
     private static Optional<CompanyApprovalRequest> mapToRequestOptional(ResultSet rs) throws SQLException {
@@ -196,6 +208,7 @@ public class CompanyApprovalRequestRepository {
                 .companyName(rs.getString("company_name"))
                 .companyAddress(rs.getString("company_address"))
                 .practiceFormat(PracticeFormat.valueOfIgnoreCase(rs.getString("practice_format")))
+                .practiceFormatId(rs.getObject("practice_format_id", Long.class))
                 .companyLeadFullName(rs.getString("company_lead_fullname"))
                 .companyLeadPhone(rs.getString("company_lead_phone"))
                 .companyLeadEmail(rs.getString("company_lead_email"))

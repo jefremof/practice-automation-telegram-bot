@@ -21,6 +21,7 @@ public class CompanyApprovalRequest {
     private String companyName;
     private String companyAddress;
     private PracticeFormat practiceFormat;
+    private Long practiceFormatId;
     private String companyLeadFullName;
     private String companyLeadPhone;
     private String companyLeadEmail;

@@ -156,8 +156,8 @@ WHERE s.practice_option_id IS NULL
 
 ALTER TABLE student ADD IF NOT EXISTS practice_format_id bigint;
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_student_practice_format_id ON student (practice_format_id);
-
+DROP INDEX IF EXISTS idx_student_practice_format_id;
+CREATE INDEX IF NOT EXISTS idx_student_practice_format_id_lookup ON student (practice_format_id);
 -- backfill
 DO $$ BEGIN
     IF NOT EXISTS (
@@ -624,6 +624,7 @@ CREATE TABLE IF NOT EXISTS company_approval_request (
     company_name            text                    NOT NULL,
     company_address         text                    ,
     practice_format         st_practice_format      NOT NULL,
+    practice_format_id      bigint                  DEFAULT NULL,
     company_lead_fullname   text                    NOT NULL,
     company_lead_phone      text                    NOT NULL,
     company_lead_email      text                    NOT NULL,
@@ -637,6 +638,21 @@ CREATE TABLE IF NOT EXISTS company_approval_request (
 
 ALTER TABLE company_approval_request
     ADD COLUMN IF NOT EXISTS requires_spb_office_approval boolean NOT NULL DEFAULT FALSE;
+ALTER TABLE company_approval_request
+    ADD COLUMN IF NOT EXISTS practice_format_id bigint DEFAULT NULL;
+
+DO $$ BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'fk_company_approval_request_practice_format_id'
+    ) THEN
+        ALTER TABLE company_approval_request
+            ADD CONSTRAINT fk_company_approval_request_practice_format_id
+                FOREIGN KEY (practice_format_id) REFERENCES practice_format(id)
+                ON DELETE SET NULL;
+    END IF;
+END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_company_approval_request_pending
     ON company_approval_request (student_chat_id, edu_stream_name)
